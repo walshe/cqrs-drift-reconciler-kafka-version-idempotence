@@ -7,8 +7,8 @@ It applies the design of the sibling project [cqrs-drift-reconciler](https://git
 which uses in-memory databases and needs no setup. Start there for the basic idea; come here to see it survive real failures.
 
 Repeated events are ignored by comparing **versions**. A second sibling,
-`cqrs-drift-reconciler-kafka-event-id-idempotence`, is planned to show the alternative, **event ids**. It
-has a design but no code yet. See [Version or event id?](#version-or-event-id) for the difference.
+[cqrs-drift-reconciler-kafka-event-id-idempotence](https://github.com/walshe/cqrs-drift-reconciler-kafka-event-id-idempotence),
+shows the alternative, **event ids**, with events that describe changes. See [Version or event id?](#version-or-event-id) for the difference.
 
 ## Run it
 
