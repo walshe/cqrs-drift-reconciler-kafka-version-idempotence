@@ -3,11 +3,11 @@
 A small Java example of CQRS with separate PostgreSQL databases for writes and reads, connected by Kafka. A
 reconciler detects and corrects changes that never reach the read side.
 
-It applies the design of the sibling project `cqrs-example-with-drift-protection`, which uses in-memory databases
-and needs no setup. Start there for the basic idea; come here to see it survive real failures.
+It applies the design of the sibling project [cqrs-drift-reconciler](https://github.com/walshe/cqrs-drift-reconciler),
+which uses in-memory databases and needs no setup. Start there for the basic idea; come here to see it survive real failures.
 
 Repeated events are ignored by comparing **versions**. A second sibling,
-`cqrs-example-with-drift-protection-kafka-event-id-idempotence`, is planned to show the alternative, **event ids**. It
+`cqrs-drift-reconciler-kafka-event-id-idempotence`, is planned to show the alternative, **event ids**. It
 has a design but no code yet. See [Version or event id?](#version-or-event-id) for the difference.
 
 ## Run it
