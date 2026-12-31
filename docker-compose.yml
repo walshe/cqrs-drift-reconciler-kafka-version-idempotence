@@ -1,0 +1,48 @@
+name: cqrs-kafka
+
+# For local use only: plain-text passwords, and ports bound to this machine.
+services:
+  write-db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: write
+      POSTGRES_USER: cqrs
+      POSTGRES_PASSWORD: cqrs
+    ports: ["127.0.0.1:15432:5432"]
+    healthcheck: &postgres-ready
+      # Over TCP, because the temporary server used during initialization listens only on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  read-db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: read
+      POSTGRES_USER: cqrs
+      POSTGRES_PASSWORD: cqrs
+    ports: ["127.0.0.1:15433:5432"]
+    healthcheck: *postgres-ready
+
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,HOST://:19092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://localhost:9092,HOST://127.0.0.1:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # A mistyped topic name should fail visibly.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports: ["127.0.0.1:19092:19092"]
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:9092"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
